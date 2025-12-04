@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>福岡聖誕之旅</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts: 日系手寫體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 全局字體與背景 */
+        body {
+            font-family: 'Zen Kurenaido', sans-serif;
+            background-color: #fdfbf7; /* 米色紙質感 */
+            color: #4a4a4a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 自定義強調色 (紅緋色) */
+        .text-beni { color: #ef5b4c; }
+        .bg-beni { background-color: #ef5b4c; }
+        .border-beni { border-color: #ef5b4c; }
+        
+        /* 手繪風格容器 */
+        .sketch-box {
+            background: white;
+            border: 2px solid #4a4a4a;
+            /* 不規則圓角模擬手繪 */
+            border-radius: 2px 255px 3px 25px / 255px 5px 225px 3px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.05);
+            transition: transform 0.1s;
+        }
+        .sketch-box:active {
+            transform: scale(0.99);
+        }
+
+        /* 導航標籤 */
+        .nav-tab {
+            padding: 10px 18px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 15px 15px 0 0;
+            transition: all 0.3s;
+            white-space: nowrap;
+            position: relative;
+            z-index: 10;
+        }
+        .nav-tab.active {
+            background: #fdfbf7;
+            color: #ef5b4c;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+        }
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: #fdfbf7; /* 遮擋底部線條 */
+        }
+
+        /* 可編輯輸入框 */
+        .editable-input { 
+            background: transparent; 
+            outline: none; 
+            border-bottom: 2px dashed transparent;
+            transition: border 0.3s;
+            width: 100%;
+        }
+        .editable-input:focus {
+            border-bottom: 2px dashed #ef5b4c;
+        }
+
+        /* 去除滾動條 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 動畫定義 */
+        @keyframes snowfall {
+            0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(300px) translateX(20px); opacity: 0; }
+        }
+        .snow {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+        .light { animation: twinkle 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden" x-data="travelApp()">
+
+    <!-- Header: 日式精緻手繪背景 (放大1.5倍) -->
+    <!-- h-72 為原高度約1.5倍 (一般約 h-48) -->
+    <header class="relative bg-gradient-to-b from-slate-100 to-[#fdfbf7] h-80 shrink-0 border-b-2 border-gray-800 overflow-hidden">
+        
+        <!-- SVG 手繪背景 -->
+        <div class="absolute inset-0 z-0 pointer-events-none">
+            <svg class="w-full h-full" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+                <!-- 遠景：小倉城 (左) & 福岡塔 (右) -->
+                <g opacity="0.4">
+                    <!-- 福岡塔 -->
+                    <path d="M320 50 L350 250 L290 250 Z" fill="none" stroke="#889" stroke-width="2"/>
+                    <line x1="320" y1="50" x2="320" y2="250" stroke="#889" stroke-width="1"/>
+                    <path d="M300 100 L340 100 M305 150 L335 150 M310 200 L330 200" stroke="#889" stroke-width="1"/>
+                    
+                    <!-- 小倉城天守 -->
+                    <path d="M50 180 L80 150 L110 180 H50 Z" fill="#fff" stroke="#889" stroke-width="2"/>
+                    <rect x="60" y="180" width="40" height="30" fill="#fff" stroke="#889" stroke-width="2"/>
+                    <path d="M40 210 L120 210 L110 180 L50 180 Z" fill="#fff" stroke="#889" stroke-width="2"/>
+                </g>
+
+                <!-- 中景：太宰府鳥居 (左側) -->
+                <g transform="translate(40, 220)">
+                    <path d="M0 0 H15 M65 0 H80" stroke="#ef5b4c" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M10 5 Q 40 -10 70 5" fill="none" stroke="#ef5b4c" stroke-width="6" stroke-linecap="round"/>
+                    <rect x="20" y="5" width="6" height="70" fill="#ef5b4c"/>
+                    <rect x="54" y="5" width="6" height="70" fill="#ef5b4c"/>
+                    <rect x="20" y="20" width="40" height="4" fill="#ef5b4c"/>
+                </g>
+
+                <!-- 中景：博多車站時鐘 (右側) -->
+                <g transform="translate(300, 180)">
+                    <circle cx="0" cy="0" r="25" fill="#fff" stroke="#444" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="2" fill="#444"/>
+                    <line x1="0" y1="0" x2="10" y2="-10" stroke="#ef5b4c" stroke-width="2"/>
+                    <line x1="0" y1="0" x2="-5" y2="5" stroke="#444" stroke-width="2"/>
+                    <text x="-12" y="40" font-family="Zen Kurenaido" font-size="12" fill="#555">HAKATA</text>
+                </g>
+
+                <!-- 近景：聖誕光之市集燈飾 (頂部) -->
+                <path d="M0 20 Q 50 50 100 20 T 200 20 T 300 20 T 400 20" fill="none" stroke="#555" stroke-width="1" stroke-dasharray="5,5"/>
+                <circle cx="50" cy="35" r="3" fill="#FFD700" class="light" style="animation-delay:0s"/>
+                <circle cx="150" cy="35" r="3" fill="#ef5b4c" class="light" style="animation-delay:0.5s"/>
+                <circle cx="250" cy="35" r="3" fill="#32CD32" class="light" style="animation-delay:1s"/>
+                <circle cx="350" cy="35" r="3" fill="#FFD700" class="light" style="animation-delay:1.5s"/>
+            </svg>
+            
+            <!-- 下雪特效 -->
+            <div id="snow-container"></div>
+        </div>
+
+        <!-- 內容區 -->
+        <div class="relative z-10 h-full flex flex-col justify-end px-4 pb-0">
+            <!-- 標題區 (字體放大) -->
+            <div class="mb-4">
+                <input type="text" x-model="appTitle" 
+                       class="editable-input text-5xl font-extrabold tracking-widest text-beni drop-shadow-sm mb-2"
+                       @blur="saveTitle()">
+                <div class="flex items-center gap-2">
+                    <input type="text" x-model="appDate" 
+                           class="editable-input text-2xl font-bold text-gray-700 w-auto min-w-[200px]"
+                           @blur="saveTitle()">
+                    <span class="text-2xl">✈️</span>
+                </div>
+            </div>
+
+            <!-- 導航選單 -->
+            <div class="flex overflow-x-auto space-x-2 no-scrollbar pb-0">
+                <template x-for="tab in tabs">
+                    <button @click="activeTab = tab.id" 
+                            class="nav-tab" 
+                            :class="activeTab === tab.id ? 'active' : 'text-gray-500 hover:text-gray-700'">
+                        <i :class="tab.icon" class="mr-1 text-sm"></i>
+                        <span x-text="tab.name"></span>
+                    </button>
+                </template>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主畫面 -->
+    <main class="flex-1 overflow-y-auto p-4 pb-24 bg-[#fdfbf7] relative">
+        
+        <!-- ================= 1. 行程 (Itinerary) ================= -->
+        <div x-show="activeTab === 'itinerary'" x-transition.opacity>
+            <div class="flex justify-between items-center mb-6">
+                <p class="text-sm text-gray-400 font-bold">💡 點擊文字可編輯 • 點擊圖片放大</p>
+                <button @click="resetData('itinerary')" class="text-xs text-red-300 underline">重置行程</button>
+            </div>
+
+            <template x-for="(day, dIdx) in itinerary" :key="dIdx">
+                <div class="mb-10 relative">
+                    <!-- 左側時間軸線 -->
+                    <div class="absolute left-4 top-10 bottom-0 w-0.5 bg-gray-300 dashed"></div>
+
+                    <!-- 日期標題 -->
+                    <div class="sticky top-0 z-20 bg-[#fdfbf7]/95 py-2 mb-4 flex items-center justify-between border-b-2 border-gray-200">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-beni text-white font-bold px-3 py-1 rounded-lg shadow transform -rotate-2">
+                                <span x-text="day.date.split(' ')[0]"></span>
+                            </div>
+                            <span class="font-bold text-xl text-gray-700" x-text="day.title"></span>
+                        </div>
+                        <!-- 天氣小卡 (後方) -->
+                        <div class="flex items-center bg-blue-100 px-2 py-1 rounded-full text-xs font-bold text-blue-800">
+                            <span x-text="weather.icon" class="mr-1 text-base"></span>
+                            <span x-text="weather.temp + '°C'"></span>
+                        </div>
+                    </div>
+
+                    <!-- 行程項目 -->
+                    <div class="space-y-6">
+                        <template x-for="(item, iIdx) in day.items" :key="iIdx">
+                            <div class="relative pl-10">
+                                <!-- 時間點 -->
+                                <div class="absolute left-0 top-3 w-8 text-right">
+                                    <div class="w-3 h-3 bg-white border-2 border-beni rounded-full absolute right-[-5px] top-1.5 z-10"></div>
+                                </div>
+
+                                <!-- 卡片內容 -->
+                                <div class="sketch-box p-0 flex overflow-hidden group">
+                                    <!-- 內容區 -->
+                                    <div class="p-4 flex-1 min-w-0">
+                                        <div class="flex items-baseline gap-2 mb-2">
+                                            <input x-model="item.time" class="editable-input text-beni font-bold w-14 text-sm" placeholder="時間">
+                                            <input x-model="item.location" class="editable-input font-bold text-lg text-gray-800" placeholder="地點名稱">
+                                        </div>
+                                        <textarea x-model="item.note" class="w-full bg-transparent text-sm text-gray-500 resize-none outline-none leading-relaxed" rows="2" placeholder="備註 (如: 交通方式、必吃...)"></textarea>
+                                        
+                                        <!-- 功能按鈕 -->
+                                        <div class="flex gap-4 mt-3 text-xs text-gray-400">
+                                            <a :href="'https://www.google.com/maps/search/?api=1&query=' + item.location + ' 福岡'" target="_blank" class="hover:text-blue-500 flex items-center gap-1 transition-colors">
+                                                <i class="fas fa-location-arrow"></i> 導航
+                                            </a>
+                                            <button @click="deleteItem('itinerary', dIdx, iIdx)" class="hover:text-red-500 flex items-center gap-1 transition-colors">
+                                                <i class="fas fa-trash-alt"></i> 刪除
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 圖片區 (右側) -->
+                                    <div class="w-28 bg-gray-100 relative group/img cursor-pointer border-l-2 border-gray-100" @click="item.img ? viewImage(item.img) : null">
+                                        <template x-if="item.img">
+                                            <img :src="item.img" class="w-full h-full object-cover">
+                                        </template>
+                                        <template x-if="!item.img">
+                                            <div class="w-full h-full flex flex-col items-center justify-center text-gray-300">
+                                                <i class="fas fa-camera text-2xl mb-1"></i>
+                                                <span class="text-[10px]">無照片</span>
+                                            </div>
+                                        </template>
+                                        <!-- 上傳按鈕 (遮罩) -->
+                                        <label class="absolute inset-0 bg-black/10 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity z-10" @click.stop>
+                                            <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, (base64) => item.img = base64)">
+                                            <span class="bg-white/90 text-gray-700 px-2 py-1 rounded text-xs shadow font-bold">更換</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- 新增按鈕 -->
+                        <div class="pl-10">
+                            <button @click="day.items.push({time:'', location:'', note:'', img:null})" class="w-full py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-400 hover:text-beni hover:border-beni transition-colors font-bold text-sm">
+                                <i class="fas fa-plus-circle"></i> 新增行程
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- ================= 2. 美食 (Food) ================= -->
+        <div x-show="activeTab === 'food'" x-transition.opacity>
+            <!-- 簡單呈現，依據上一輪需求優化排版 -->
+            <div class="grid gap-4">
+                <template x-for="(shop, index) in foodList" :key="index">
+                    <div class="sketch-box flex p-3 gap-3">
+                         <div class="w-20 h-20 bg-gray-100 rounded shrink-0 overflow-hidden relative border border-gray-200">
+                            <img x-show="shop.img" :src="shop.img" class="w-full h-full object-cover">
+                            <div x-show="!shop.img" class="w-full h-full flex items-center justify-center text-gray-300 text-2xl"><i class="fas fa-utensils"></i></div>
+                         </div>
+                         <div class="flex-1 min-w-0">
+                             <div class="font-bold text-lg text-gray-800" x-text="shop.name"></div>
+                             <div class="text-xs text-gray-500 mb-1"><i class="far fa-clock"></i> <span x-text="shop.hours"></span></div>
+                             <div class="text-sm text-gray-600 bg-yellow-50 p-1 rounded"><span class="text-beni font-bold">推｜</span><span x-text="shop.rec"></span></div>
+                         </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ================= 3. 資訊 (Info) ================= -->
+        <div x-show="activeTab === 'info'" x-transition.opacity>
+            <!-- 台灣旅客緊急聯絡 -->
+            <div class="sketch-box p-0 overflow-hidden mb-6 border-l-4 border-red-500">
+                <div class="bg-red-50 p-3 border-b border-red-100">
+                    <h3 class="font-bold text-red-600 flex items-center gap-2">
+                        <i class="fas fa-passport"></i> 台灣旅客緊急聯絡
+                    </h3>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-bold text-gray-800">台北駐福岡辦事處</div>
+                            <div class="text-xs text-gray-500 mt-1">護照遺失、急難救助</div>
+                            <div class="text-xs text-gray-400 mt-0.5">上班: 092-734-2810</div>
+                        </div>
+                        <a href="tel:09019229740" class="bg-red-500 text-white px-3 py-1.5 rounded shadow text-sm font-bold active:scale-95">
+                            <i class="fas fa-phone-alt"></i> 緊急專線
+                        </a>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100">
+                        <a href="tel:110" class="bg-gray-50 p-2 rounded text-center border border-gray-200">
+                            <div class="text-xs text-gray-400">警察局</div>
+                            <div class="font-mono font-bold text-lg text-gray-700">110</div>
+                        </a>
+                        <a href="tel:119" class="bg-gray-50 p-2 rounded text-center border border-gray-200">
+                            <div class="text-xs text-gray-400">救護/火警</div>
+                            <div class="font-mono font-bold text-lg text-gray-700">119</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- 旅遊禁忌 -->
+             <div class="sketch-box p-4 bg-white">
+                <h3 class="font-bold text-gray-700 mb-2">⚠️ 旅遊小提醒</h3>
+                <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                    <li>禁止邊走邊吃 (祭典除外)。</li>
+                    <li>電車上請關閉手機鈴聲，避免通話。</li>
+                    <li>拍照時請勿對著陌生人或店員直拍。</li>
+                    <li>結帳請將現金放入櫃檯托盤。</li>
+                </ul>
+             </div>
+        </div>
+
+        <!-- ================= 4. 清單 (List) ================= -->
+        <div x-show="activeTab === 'list'" x-transition.opacity x-data="{ listMode: 'pre' }">
+            <!-- 子分頁切換 -->
+            <div class="flex border-b-2 border-gray-200 mb-4">
+                <button @click="listMode = 'pre'" class="flex-1 py-2 font-bold text-sm transition-colors" :class="listMode === 'pre' ? 'text-beni border-b-2 border-beni -mb-0.5' : 'text-gray-400'">行前準備 & 備忘</button>
+                <button @click="listMode = 'shop'" class="flex-1 py-2 font-bold text-sm transition-colors" :class="listMode === 'shop' ? 'text-beni border-b-2 border-beni -mb-0.5' : 'text-gray-400'">購物清單 (伴手禮)</button>
+            </div>
+
+            <!-- Tab 1: 行前準備 -->
+            <div x-show="listMode === 'pre'">
+                <!-- CheckList -->
+                <div class="sketch-box p-4 mb-4">
+                    <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-clipboard-check"></i> 行前檢查</h3>
+                    <div class="space-y-2">
+                        <template x-for="(item, idx) in preList" :key="idx">
+                            <label class="flex items-center gap-3 cursor-pointer group">
+                                <div class="relative">
+                                    <input type="checkbox" x-model="item.checked" class="peer sr-only">
+                                    <div class="w-5 h-5 border-2 border-gray-300 rounded peer-checked:bg-beni peer-checked:border-beni transition-all"></div>
+                                    <i class="fas fa-check text-white text-xs absolute top-0.5 left-0.5 opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                                <span class="text-sm group-hover:text-gray-900 transition-colors" :class="item.checked ? 'text-gray-400 line-through' : 'text-gray-600'" x-text="item.text"></span>
+                                <button @click.prevent="preList.splice(idx, 1)" class="ml-auto text-gray-200 hover:text-red-400"><i class="fas fa-times"></i></button>
+                            </label>
+                        </template>
+                        <div class="flex items-center gap-2 mt-2 pt-2 border-t border-gray-100">
+                            <input type="text" x-model="newPreItem" @keydown.enter="addPreItem" placeholder="新增項目..." class="flex-1 bg-gray-50 text-sm px-2 py-1 rounded outline-none focus:ring-1 ring-beni">
+                            <button @click="addPreItem" class="text-beni font-bold text-sm">新增</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Memo -->
+                <div class="sketch-box p-4 bg-yellow-50/50">
+                    <h3 class="font-bold text-gray-700 mb-2 flex items-center gap-2"><i class="fas fa-pen"></i> 個人備忘錄</h3>
+                    <textarea x-model="memo" class="w-full h-32 bg-transparent border-none outline-none text-sm resize-none" placeholder="輸入文字或網址(會自動變連結)..."></textarea>
+                    <!-- 自動連結預覽區 -->
+                    <div class="mt-2 pt-2 border-t border-yellow-200 text-xs text-gray-500" x-show="memoLinks.length > 0">
+                        <p class="mb-1">偵測到連結：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="link in memoLinks">
+                                <a :href="link" target="_blank" class="bg-white px-2 py-1 rounded shadow-sm text-blue-500 flex items-center gap-1 hover:bg-blue-50">
+                                    <i class="fas fa-link"></i> 開啟連結
+                                </a>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: 購物清單 (已導入 PDF 伴手禮) -->
+            <div x-show="listMode === 'shop'">
+                 <div class="grid gap-4">
+                    <!-- 新增按鈕 -->
+                    <button @click="shoppingList.unshift({store:'', name:'', price:'', note:'', img:null, bought:false, custom:true})" class="w-full py-3 bg-white border-2 border-dashed border-beni text-beni font-bold rounded-lg shadow-sm hover:bg-red-50 transition-colors">
+                        <i class="fas fa-plus"></i> 新增購物項目
+                    </button>
+
+                    <template x-for="(item, idx) in shoppingList" :key="idx">
+                        <div class="sketch-box p-3 transition-all duration-300" :class="item.bought ? 'opacity-60 grayscale bg-gray-50' : 'bg-white'">
+                            <div class="flex gap-3">
+                                <!-- 圖片區 -->
+                                <div class="w-20 h-20 bg-gray-100 rounded shrink-0 relative overflow-hidden group/pic border border-gray-200">
+                                    <template x-if="item.img">
+                                        <img :src="item.img" class="w-full h-full object-cover" @click="viewImage(item.img)">
+                                    </template>
+                                    <template x-if="!item.img">
+                                        <div class="w-full h-full flex items-center justify-center text-gray-300 text-xs text-center p-1">
+                                            <i class="fas fa-gift text-xl block mb-1"></i>
+                                        </div>
+                                    </template>
+                                    <!-- 上傳 -->
+                                    <label class="absolute inset-0 bg-black/10 hover:bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
+                                        <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, (base64) => item.img = base64)">
+                                        <i class="fas fa-camera text-white drop-shadow-md"></i>
+                                    </label>
+                                </div>
+
+                                <!-- 資訊區 -->
+                                <div class="flex-1 min-w-0 flex flex-col">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <input x-model="item.store" class="editable-input text-xs text-gray-500 w-1/2" placeholder="店名">
+                                        <button @click="item.bought = !item.bought" class="text-xl transition-transform active:scale-125" :class="item.bought ? 'text-green-500' : 'text-gray-200'">
+                                            <i class="fas fa-check-circle"></i>
+                                        </button>
+                                    </div>
+                                    <input x-model="item.name" class="editable-input font-bold text-gray-800 mb-1" placeholder="品項名稱">
+                                    <div class="flex gap-2 mb-1">
+                                        <input x-model="item.price" class="editable-input text-sm text-beni font-mono w-20" placeholder="¥ 價格">
+                                    </div>
+                                    <input x-model="item.note" class="editable-input text-xs text-gray-400 bg-gray-50 px-1 rounded" placeholder="備註...">
+                                </div>
+                                <!-- 刪除 -->
+                                <button @click="shoppingList.splice(idx, 1)" class="absolute bottom-2 right-2 text-gray-200 hover:text-red-400">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                 </div>
+            </div>
+        </div>
+
+        <!-- ================= 5. 記帳 (Money) ================= -->
+        <div x-show="activeTab === 'money'" x-transition.opacity>
+            
+            <!-- 總資產卡片 -->
+            <div class="sketch-box p-5 mb-6 bg-gradient-to-r from-gray-800 to-gray-700 text-white relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="text-xs text-gray-300 mb-1">總支出 (JPY)</div>
+                    <div class="text-4xl font-mono font-bold tracking-tight">¥<span x-text="totalExpense"></span></div>
+                    <div class="mt-2 text-sm text-gray-400 border-t border-gray-600 pt-2 flex justify-between">
+                        <span>約合台幣</span>
+                        <span class="font-mono text-white">NT$ <span x-text="Math.round(totalExpense * 0.215)"></span></span>
+                    </div>
+                </div>
+                <i class="fas fa-coins absolute -bottom-4 -right-4 text-8xl text-white opacity-5"></i>
+            </div>
+
+            <!-- 輸入區 -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 sticky top-0 z-30">
+                <div class="flex gap-3 mb-3">
+                    <input x-model="newExp.item" class="flex-1 bg-gray-50 border border-gray-200 rounded px-3 py-2 text-sm outline-none focus:ring-2 ring-beni/20 transition-all" placeholder="消費項目 (如: 拉麵)">
+                    <input x-model="newExp.price" type="number" class="w-24 bg-gray-50 border border-gray-200 rounded px-3 py-2 text-sm outline-none focus:ring-2 ring-beni/20 transition-all" placeholder="¥ 金額">
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <!-- 拍照按鈕 -->
+                    <label class="flex items-center gap-2 cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-lg transition-colors">
+                        <input type="file" accept="image/*" class="hidden" @change="uploadImage($event, (base64) => newExp.img = base64)">
+                        <i class="fas fa-camera text-gray-500" :class="newExp.img ? 'text-green-500' : ''"></i>
+                        <span class="text-xs text-gray-600" x-text="newExp.img ? '已選取' : '拍照/上傳'"></span>
+                    </label>
+
+                    <button @click="addExpense" class="bg-beni text-white px-6 py-2 rounded-lg font-bold shadow-md active:scale-95 transition-transform flex items-center gap-2">
+                        <i class="fas fa-plus"></i> 記一筆
+                    </button>
+                </div>
+                
+                <!-- 預覽圖片 -->
+                <div x-show="newExp.img" class="mt-2 w-full h-20 bg-gray-100 rounded-lg overflow-hidden relative">
+                    <img :src="newExp.img" class="w-full h-full object-cover">
+                    <button @click="newExp.img = null" class="absolute top-1 right-1 bg-black/50 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">×</button>
+                </div>
+            </div>
+
+            <!-- 歷史列表 -->
+            <div class="space-y-3">
+                <template x-for="(ex, idx) in expenses" :key="idx">
+                    <div class="sketch-box p-3 flex items-center bg-white group">
+                        <!-- 縮圖 -->
+                        <div class="w-12 h-12 bg-gray-100 rounded mr-3 overflow-hidden border border-gray-200 shrink-0 cursor-pointer" @click="ex.img ? viewImage(ex.img) : null">
+                            <template x-if="ex.img">
+                                <img :src="ex.img" class="w-full h-full object-cover">
+                            </template>
+                            <template x-if="!ex.img">
+                                <div class="w-full h-full flex items-center justify-center text-gray-300 text-xs">無</div>
+                            </template>
+                        </div>
+
+                        <!-- 資訊 -->
+                        <div class="flex-1">
+                            <div class="font-bold text-gray-800" x-text="ex.item"></div>
+                            <div class="text-[10px] text-gray-400" x-text="ex.date"></div>
+                        </div>
+
+                        <!-- 金額 -->
+                        <div class="text-right">
+                            <div class="font-mono font-bold text-gray-700">¥<span x-text="ex.price"></span></div>
+                            <div class="text-[10px] text-gray-400">NT$ <span x-text="Math.round(ex.price * 0.215)"></span></div>
+                        </div>
+
+                        <!-- 刪除 (Hover顯示) -->
+                        <button @click="expenses.splice(idx, 1)" class="ml-3 text-gray-200 hover:text-red-400 transition-colors">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </main>
+
+    <!-- 圖片燈箱 Modal -->
+    <div x-show="modalImage" 
+         class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm"
+         x-transition.opacity
+         @click="modalImage = null">
+        <img :src="modalImage" class="max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white transform scale-100 transition-transform">
+        <button class="absolute top-4 right-4 text-white text-3xl">&times;</button>
+    </div>
+
+    <script>
+        // 雪花生成邏輯
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const snowCount = 30;
+            for(let i=0; i<snowCount; i++) {
+                const snow = document.createElement('div');
+                snow.className = 'snow';
+                snow.style.left = Math.random() * 100 + '%';
+                snow.style.width = Math.random() * 5 + 3 + 'px';
+                snow.style.height = snow.style.width;
+                snow.style.animationDuration = Math.random() * 5 + 5 + 's';
+                snow.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(snow);
+            }
+        }
+
+        function travelApp() {
+            return {
+                activeTab: 'itinerary',
+                appTitle: localStorage.getItem('fk_title') || '福岡聖誕之旅',
+                appDate: localStorage.getItem('fk_date') || '12/13 ~ 12/17',
+                tabs: [
+                    {id: 'itinerary', name: '行程', icon: 'fas fa-route'},
+                    {id: 'food', name: '美食', icon: 'fas fa-utensils'},
+                    {id: 'info', name: '資訊', icon: 'fas fa-info-circle'},
+                    {id: 'list', name: '清單', icon: 'fas fa-tasks'},
+                    {id: 'money', name: '記帳', icon: 'fas fa-wallet'},
+                ],
+                weather: { temp: '-', icon: '⛅' },
+                modalImage: null,
+
+                // 1. 行程資料 (Day 1 - Day 5)
+                itinerary: JSON.parse(localStorage.getItem('fk_itinerary')) || [
+                    {
+                        date: '12/13 (六)', title: 'Day 1 抵達與聖誕市集',
+                        items: [
+                            {time:'10:00', location:'福岡機場', note:'IT240 抵達。搭地鐵/計程車前往飯店', img:null},
+                            {time:'12:00', location:'HOTEL WA HAKATA', note:'Check-in 寄放行李', img:null},
+                            {time:'14:00', location:'博多運河城', note:'3F MUJI, 2F 迪士尼, B1 萬代扭蛋。每30分水舞秀', img:null},
+                            {time:'18:00', location:'博多聖誕市集', note:'運河城周邊，享受燈飾與熱紅酒', img:null}
+                        ]
+                    },
+                    {
+                        date: '12/14 (日)', title: 'Day 2 天神購物日',
+                        items: [
+                            {time:'10:00', location:'天神地下街', note:'全長590m，150家店舖', img:null},
+                            {time:'11:30', location:'岩田屋 & 福岡三越', note:'B2/3F/6F 有連通道', img:null},
+                            {time:'14:00', location:'福岡 PARCO', note:'年輕潮牌、動漫周邊 (One Piece)', img:null},
+                            {time:'15:30', location:'Mina 天神', note:'UNIQLO, GU, LOFT (九州最大級)', img:null},
+                            {time:'17:30', location:'Nikuichi 燒肉', note:'【已預約】必點7種拼盤', img:null},
+                            {time:'19:30', location:'天神聖誕市集', note:'市役所西側廣場', img:null}
+                        ]
+                    },
+                    {
+                        date: '12/15 (一)', title: 'Day 3 太宰府與鋼彈',
+                        items: [
+                            {time:'09:00', location:'寶滿宮 竈門神社', note:'求良緣。西鐵太宰府站轉公車「往內山」約10分', img:null},
+                            {time:'10:30', location:'天開稻荷神社', note:'九州最古老稻荷神社', img:null},
+                            {time:'11:30', location:'太宰府天滿宮', note:'御神牛、太鼓橋。表參道吃梅枝餅', img:null},
+                            {time:'15:30', location:'LaLaport 福岡', note:'1:1 鋼彈立像 (24.8m)，整點有燈光秀', img:null},
+                            {time:'18:15', location:'博多華味鳥', note:'【已預約】川端店。水炊鍋', img:null}
+                        ]
+                    },
+                    {
+                        date: '12/16 (二)', title: 'Day 4 博多市區漫遊',
+                        items: [
+                            {time:'09:00', location:'櫛田神社', note:'博多總鎮守，看巨大裝飾山笠', img:null},
+                            {time:'10:30', location:'博多車站 City', note:'AMU PLAZA (Hands), 阪急 (B1伴手禮), KITTE', img:null},
+                            {time:'18:00', location:'福岡塔', note:'日本最高海濱塔，聖誕主題燈飾', img:null},
+                            {time:'20:00', location:'福岡聖誕市集', note:'博多車站前廣場', img:null}
+                        ]
+                    },
+                    {
+                        date: '12/17 (三)', title: 'Day 5 悠閒返程',
+                        items: [
+                            {time:'09:00', location:'壹岐神社', note:'海邊一之鳥居，散步拍照', img:null},
+                            {time:'10:30', location:'大濠公園', note:'星巴克、&LOCALS 咖啡廳', img:null},
+                            {time:'12:30', location:'福岡機場', note:'前往機場，準備搭機返台', img:null}
+                        ]
+                    }
+                ],
+
+                // 2. 美食清單 (保留上次內容)
+                foodList: JSON.parse(localStorage.getItem('fk_food')) || [
+                    {name:'博多一雙', hours:'11:00-00:00', rec:'泡沫系豚骨，濃厚！', img:null},
+                    {name:'Dacomecca', hours:'08:00-19:00', rec:'炭烤漢堡排麵包', img:null},
+                    {name:'ShinShin', hours:'11:00-23:00', rec:'純情拉麵、強棒麵', img:null},
+                    {name:'FUK COFFEE', hours:'08:00-20:00', rec:'飛機拉花拿鐵、布丁', img:null},
+                ],
+
+                // 3. 行前清單
+                preList: JSON.parse(localStorage.getItem('fk_pre')) || [
+                    {text:'護照', checked:false}, {text:'VJW 入境填寫', checked:false}, {text:'日幣現金', checked:false}, {text:'行動電源', checked:false}
+                ],
+                newPreItem: '',
+                memo: localStorage.getItem('fk_memo') || '',
+
+                // 4. 購物清單 (已從 PDF 導入伴手禮)
+                shoppingList: JSON.parse(localStorage.getItem('fk_shop')) || [
+                    {store:'明月堂', name:'博多通饅頭 (通りもん)', price:'1200', note:'福岡必買No.1，奶香白豆沙', bought:false, img:null},
+                    {store:'福太郎', name:'明太子仙貝 (Menbei)', price:'1000', note:'各種口味，微辣好下酒', bought:false, img:null},
+                    {store:'東雲堂', name:'二○加煎餅', price:'600', note:'半臉面具造型', bought:false, img:null},
+                    {store:'伊都きんぐ', name:'甘王草莓銅鑼燒', price:'600', note:'甘王草莓果醬內餡', bought:false, img:null},
+                    {store:'如水庵', name:'筑紫麻糬', price:'1500', note:'黃豆粉+黑糖蜜', bought:false, img:null},
+                    {store:'石村萬盛堂', name:'鶴乃子', price:'800', note:'棉花糖包蛋黃餡', bought:false, img:null},
+                    {store:'吉野堂', name:'小雞蛋糕 (草莓味)', price:'1100', note:'福岡限定甘王草莓', bought:false, img:null},
+                    {store:'Chocolate Shop', name:'博多之石疊', price:'1800', note:'生巧克力蛋糕', bought:false, img:null},
+                    {store:'PRESS BUTTER SAND', name:'草莓/明太子起司', price:'1000', note:'九州限定口味', bought:false, img:null},
+                    {store:'三日月', name:'天然酵母可頌', price:'250', note:'多種口味，機場有賣', bought:false, img:null},
+                    {store:'茅乃舍', name:'高湯包', price:'2000', note:'主婦必買，煮湯神器', bought:false, img:null},
+                    {store:'林久右衛門', name:'鯛魚茶泡飯', price:'600', note:'最中造型高湯', bought:false, img:null},
+                ],
+
+                // 5. 記帳
+                expenses: JSON.parse(localStorage.getItem('fk_exp')) || [],
+                newExp: {item:'', price:'', img:null},
+
+                init() {
+                    createSnow();
+                    this.fetchWeather();
+                    // Auto-save watchers
+                    this.$watch('itinerary', v => localStorage.setItem('fk_itinerary', JSON.stringify(v)));
+                    this.$watch('shoppingList', v => localStorage.setItem('fk_shop', JSON.stringify(v)));
+                    this.$watch('preList', v => localStorage.setItem('fk_pre', JSON.stringify(v)));
+                    this.$watch('memo', v => localStorage.setItem('fk_memo', v));
+                    this.$watch('expenses', v => localStorage.setItem('fk_exp', JSON.stringify(v)));
+                },
+
+                saveTitle() {
+                    localStorage.setItem('fk_title', this.appTitle);
+                    localStorage.setItem('fk_date', this.appDate);
+                },
+
+                // 記帳邏輯
+                addExpense() {
+                    if(this.newExp.item && this.newExp.price) {
+                        const date = new Date();
+                        const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${date.getMinutes()}`;
+                        this.expenses.unshift({
+                            item: this.newExp.item,
+                            price: parseInt(this.newExp.price),
+                            img: this.newExp.img,
+                            date: dateStr
+                        });
+                        this.newExp = {item:'', price:'', img:null};
+                    }
+                },
+                get totalExpense() { return this.expenses.reduce((sum, i) => sum + i.price, 0); },
+
+                // 行前清單
+                addPreItem() {
+                    if(this.newPreItem) {
+                        this.preList.push({text: this.newPreItem, checked: false});
+                        this.newPreItem = '';
+                    }
+                },
+                get memoLinks() {
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    return this.memo.match(urlRegex) || [];
+                },
+
+                // 通用功能
+                resetData(key) {
+                    if(confirm('確定重置此區塊資料嗎？')) {
+                        if(key === 'itinerary') localStorage.removeItem('fk_itinerary');
+                        location.reload();
+                    }
+                },
+                
+                // 圖片壓縮上傳 (Canvas)
+                uploadImage(e, callback) {
+                    const file = e.target.files[0];
+                    if(!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            const maxWidth = 500; // 限制最大寬度以節省空間
+                            const scale = maxWidth / img.width;
+                            canvas.width = maxWidth;
+                            canvas.height = img.height * scale;
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            callback(canvas.toDataURL('image/jpeg', 0.7));
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+                viewImage(base64) { this.modalImage = base64; },
+
+                async fetchWeather() {
+                    try {
+                        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current_weather=true');
+                        const data = await res.json();
+                        this.weather.temp = Math.round(data.current_weather.temperature);
+                    } catch(e) {}
+                }
+            }
+        }
+    </script>
+</body>
+</html>
